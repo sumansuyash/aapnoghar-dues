@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aapno Ghar – Maintenance Dues</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --empty: #ececec; --head: #1f3a5f;
+    --t0: #84b9f3; --t1: #338ced; --t2: #2370cd; --t3: #1757ac; --t4: #0e3d7e;
+    --bar: #2370cd; --hl: #fff4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --empty: #2a2a2a; --head: #14263f;
+      --t0: #1757ac; --t1: #2370cd; --t2: #338ced; --t3: #6aabf1; --t4: #b6d5f8;
+      --bar: #338ced; --hl: #3a3218;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: var(--page); color: var(--ink); }
+  header { background: var(--head); color: #fff; padding: 18px 20px; }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 4px 0 0; font-size: .85rem; opacity: .85; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  section { background: var(--surface); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .sub { font-size: .82rem; color: var(--ink2); margin: 0 0 14px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--surface); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .stat .v { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: .8rem; color: var(--ink2); }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .controls input, .controls select { padding: 9px 11px; border: 1px solid var(--axis); border-radius: 6px; font-size: .95rem; background: var(--surface); color: var(--ink); }
+  .controls input { flex: 1; min-width: 200px; }
+
+  /* Tower bar chart */
+  .bars { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .bars .name { font-size: .9rem; text-align: right; cursor: pointer; }
+  .bars .track { position: relative; height: 22px; cursor: pointer; border-left: 1px solid var(--axis); }
+  .bars .fill { height: 14px; margin-top: 4px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bars .val { position: absolute; top: 2px; font-size: .82rem; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bars .val small { color: var(--ink2); }
+  .bars .dim { opacity: .35; }
+
+  /* Building view */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--ink2); margin-bottom: 14px; align-items: center; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+  .buildings { display: flex; flex-wrap: wrap; gap: 22px 26px; align-items: flex-end; }
+  .bld { cursor: default; }
+  .bld.dim { opacity: .3; }
+  .bld h3 { font-size: .9rem; margin: 6px 0 0; text-align: center; }
+  .bld .meta { font-size: .75rem; color: var(--ink2); text-align: center; }
+  .floors { display: flex; flex-direction: column; gap: 2px; }
+  .floor { display: flex; gap: 2px; align-items: center; }
+  .floor .fl { width: 20px; font-size: .62rem; color: var(--ink2); text-align: right; padding-right: 3px; }
+  .cell { width: 16px; height: 16px; border-radius: 3px; background: var(--empty); }
+  .cell.due { cursor: pointer; }
+  .cell.hit { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .ground { height: 2px; background: var(--axis); margin: 2px 0 0 20px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--grid); font-size: .9rem; }
+  th { color: var(--ink2); font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+  th.on::after { content: " ▾"; } th.on.asc::after { content: " ▴"; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  tr.hit td { background: var(--hl); }
+  .msg { padding: 20px; text-align: center; color: var(--ink2); }
+
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 7px 10px; border-radius: 6px; font-size: .82rem; line-height: 1.35; display: none; z-index: 10; max-width: 240px; }
+  footer { font-size: .8rem; color: var(--ink2); text-align: center; padding: 12px 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aapno Ghar – Maintenance Dues Outstanding</h1>
+  <p id="updated">Loading…</p>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><div class="v" id="sTotal">–</div><div class="l">Total outstanding</div></div>
+    <div class="stat"><div class="v" id="sCount">–</div><div class="l">Flats with dues (of 591)</div></div>
+    <div class="stat"><div class="v" id="sOld">–</div><div class="l">Flats overdue 12+ months</div></div>
+    <div class="stat"><div class="v" id="sMax">–</div><div class="l">Highest single due</div></div>
+  </div>
+
+  <div class="controls">
+    <input id="q" placeholder="Find a flat, e.g. Oak 503 or 1203">
+    <select id="tower"><option value="">All towers</option></select>
+  </div>
+
+  <section>
+    <h2>Outstanding by tower</h2>
+    <p class="sub">Highest to lowest. Tap a tower to filter.</p>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section>
+    <h2>Building view</h2>
+    <p class="sub">Each square is a flat, top floor at the top. Darker means more is owed. Tap or hover a coloured square for details.</p>
+    <div class="legend" id="legend"></div>
+    <div class="buildings" id="buildings"></div>
+  </section>
+
+  <section>
+    <h2>All flats with dues</h2>
+    <p class="sub" id="tsub">Sorted by amount, highest first. Click a column heading to sort by it.</p>
+    <table>
+      <thead><tr>
+        <th data-k="tower">Tower</th>
+        <th data-k="flat">Flat</th>
+        <th data-k="amount" class="num">Amount due</th>
+        <th data-k="since">Due since</th>
+        <th data-k="months" class="num">Months</th>
+        <th data-k="remarks">Remarks</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="msg">Loading…</td></tr></tbody>
+    </table>
+  </section>
+  <footer>Data maintained by the Aapno Ghar Maintenance Office. If your entry looks wrong, please contact the office.</footer>
+</main>
+<div id="tip"></div>
+
+<script>
+const DATA_FILE = "dues.csv";   // CSV in the same folder: Tower,Flat,Amount Due,Due Since,Remarks
+
+// Society layout: tower, floors, flats on a given floor
+const LAYOUT = [
+  ["Cedar", 14, () => 4],
+  ["Cypress", 15, () => 5],
+  ["Fir", 15, () => 5],
+  ["Maple", 15, () => 4],
+  ["Oak", 15, f => f <= 5 ? 9 : 7],
+  ["Olive", 15, () => 5],
+  ["Pine", 15, () => 5],
+  ["Sycamore", 15, () => 1],
+  ["Walnut", 15, () => 3],
+];
+const TOWERS = LAYOUT.map(l => l[0]);
+const VALID = {};
+for (const [t, floors, per] of LAYOUT) {
+  VALID[t] = new Set();
+  for (let f = 1; f <= floors; f++) for (let u = 1; u <= per(f); u++) VALID[t].add(String(f * 100 + u));
+}
+
+// Amount tiers for the building view (darker = more owed)
+const TIERS = [
+  [10000, "Up to ₹10k"], [25000, "₹10k–25k"], [50000, "₹25k–50k"], [100000, "₹50k–1L"], [Infinity, "Over ₹1L"],
+];
+const tierOf = a => TIERS.findIndex(t => a <= t[0]);
+const tierColor = i => `var(--t${i})`;
+
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const short = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " L" : inr(n);
+const normTower = s => TOWERS.find(t => t.toLowerCase() === String(s).trim().toLowerCase()) || String(s).trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ""; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function monthsSince(s) {
+  const m = /^(\d{4})-(\d{1,2})/.exec(s || "");
+  if (!m) return null;
+  const now = new Date();
+  return Math.max(0, (now.getFullYear() - +m[1]) * 12 + (now.getMonth() + 1 - +m[2]));
+}
+
+let data = [], byFlat = {}, towerStats = [], sortKey = "amount", sortDir = -1;
+
+function tipHTML(r) {
+  return `<b>${esc(r.tower)} ${esc(r.flat)}</b><br>${inr(r.amount)} due` +
+    (r.since ? `<br>Since ${esc(r.since)}${r.months != null ? ` (${r.months} months)` : ""}` : "") +
+    (r.remarks ? `<br>${esc(r.remarks)}` : "");
+}
+
+function matches(r) {
+  const t = $("tower").value, q = $("q").value.trim().toLowerCase().replace(/[-\s]+/g, " ");
+  if (t && r.tower !== t) return false;
+  if (!q) return true;
+  return (r.tower + " " + r.flat).toLowerCase().includes(q) || r.flat === q;
+}
+
+function drawBars() {
+  const max = Math.max(1, ...towerStats.map(s => s.total));
+  const sel = $("tower").value;
+  $("bars").innerHTML = towerStats.map(s => {
+    const w = s.total / max * 78;
+    return `<div class="name ${sel && sel !== s.t ? "dim" : ""}" data-t="${s.t}">${s.t}</div>
+      <div class="track ${sel && sel !== s.t ? "dim" : ""}" data-t="${s.t}"
+        data-tip="<b>${s.t}</b><br>${inr(s.total)} outstanding<br>${s.count} of ${s.flats} flats (${s.pct}%)">
+        <div class="fill" style="width:${w}%"></div>
+        <span class="val" style="left:calc(${w}% + 6px)">${short(s.total)} <small>· ${s.count} flats</small></span>
+      </div>`;
+  }).join("");
+}
+
+function drawBuildings() {
+  const sel = $("tower").value;
+  const box = $("buildings"); box.innerHTML = "";
+  for (const s of towerStats) {
+    const [t, floors, per] = LAYOUT.find(l => l[0] === s.t);
+    const maxPer = Math.max(...Array.from({length: floors}, (_, i) => per(i + 1)));
+    let html = `<div class="floors">`;
+    for (let f = floors; f >= 1; f--) {
+      html += `<div class="floor"><span class="fl">${f % 5 === 0 || f === 1 || f === floors ? f : ""}</span>`;
+      for (let u = 1; u <= maxPer; u++) {
+        if (u > per(f)) { html += `<span class="cell" style="visibility:hidden"></span>`; continue; }
+        const flat = String(f * 100 + u), r = byFlat[t + "|" + flat];
+        html += r
+          ? `<span class="cell due" data-key="${t}|${flat}" style="background:${tierColor(tierOf(r.amount))}"></span>`
+          : `<span class="cell" data-tip="<b>${t} ${flat}</b><br>No dues"></span>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div><div class="ground"></div><h3>${t}</h3><div class="meta">${s.count} of ${s.flats} due</div>`;
+    const d = document.createElement("div");
+    d.className = "bld" + (sel && sel !== t ? " dim" : "");
+    d.innerHTML = html;
+    box.appendChild(d);
+  }
+  highlight();
+}
+
+function drawTable() {
+  const list = data.filter(matches).sort((a, b) => {
+    const x = a[sortKey] ?? "", y = b[sortKey] ?? "";
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, {numeric: true});
+    return c * sortDir || b.amount - a.amount;
+  });
+  document.querySelectorAll("th").forEach(th => {
+    th.classList.toggle("on", th.dataset.k === sortKey);
+    th.classList.toggle("asc", sortDir === 1);
+  });
+  const tb = $("rows");
+  if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="msg">${data.length ? "No matching flats with dues." : "No dues recorded. 🎉"}</td></tr>`; return; }
+  const q = $("q").value.trim();
+  tb.innerHTML = list.map(r => `<tr class="${q && list.length <= 3 ? "hit" : ""}">
+    <td>${esc(r.tower)}</td><td>${esc(r.flat)}</td>
+    <td class="num"><span class="sw" style="background:${tierColor(tierOf(r.amount))}"></span>${inr(r.amount)}</td>
+    <td>${esc(r.since)}</td><td class="num">${r.months ?? ""}</td><td>${esc(r.remarks)}</td></tr>`).join("");
+}
+
+function highlight() {
+  const q = $("q").value.trim();
+  document.querySelectorAll(".cell.due").forEach(c => c.classList.toggle("hit", !!q && matches(byFlat[c.dataset.key])));
+}
+
+function renderAll() { drawBars(); drawBuildings(); drawTable(); }
+
+async function load() {
+  try {
+    const res = await fetch(DATA_FILE + "?t=" + Date.now(), {cache: "no-store"});
+    if (!res.ok) throw new Error(res.status);
+    const lm = res.headers.get("Last-Modified");
+    data = parseCSV(await res.text()).slice(1)
+      .filter(r => r[0] && r[1])
+      .map(r => ({
+        tower: normTower(r[0]), flat: String(r[1]).trim(),
+        amount: Number(String(r[2] || "").replace(/[^\d.]/g, "")) || 0,
+        since: (r[3] || "").trim(), months: monthsSince(r[3]), remarks: (r[4] || "").trim(),
+      }))
+      .filter(r => r.amount > 0);
+
+    const bad = data.filter(r => !VALID[r.tower] || !VALID[r.tower].has(r.flat));
+    if (bad.length) console.warn("Entries not matching a real flat:", bad.map(r => r.tower + " " + r.flat).join(", "));
+    data.forEach(r => byFlat[r.tower + "|" + r.flat] = r);
+
+    towerStats = TOWERS.map(t => {
+      const rows = data.filter(r => r.tower === t), flats = VALID[t].size;
+      return {t, flats, count: rows.length, total: rows.reduce((s, r) => s + r.amount, 0), pct: Math.round(rows.length / flats * 100)};
+    }).sort((a, b) => b.total - a.total || a.t.localeCompare(b.t));
+
+    TOWERS.forEach(t => $("tower").add(new Option(t, t)));
+    $("legend").innerHTML = `<span><i style="background:var(--empty)"></i>No dues</span>` +
+      TIERS.map((t, i) => `<span><i style="background:${tierColor(i)}"></i>${t[1]}</span>`).join("");
+
+    const total = data.reduce((s, r) => s + r.amount, 0);
+    $("sTotal").textContent = short(total);
+    $("sCount").textContent = data.length;
+    $("sOld").textContent = data.filter(r => r.months >= 12).length;
+    $("sMax").textContent = data.length ? short(Math.max(...data.map(r => r.amount))) : "–";
+    $("updated").textContent = "Last updated: " + (lm ? new Date(lm) : new Date()).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
+    renderAll();
+  } catch (e) {
+    $("rows").innerHTML = `<tr><td colspan="6" class="msg">Could not load ${DATA_FILE}. ${location.protocol === "file:" ? "Open this page through a web server (e.g. GitHub Pages), not by double-clicking the file." : "Please try again later."}</td></tr>`;
+    $("updated").textContent = "Data unavailable";
+  }
+}
+
+// Interactions
+$("q").oninput = () => { drawTable(); highlight(); };
+$("tower").onchange = renderAll;
+document.querySelectorAll("th").forEach(th => th.onclick = () => {
+  const k = th.dataset.k;
+  sortDir = sortKey === k ? -sortDir : (k === "amount" || k === "months" ? -1 : 1);
+  sortKey = k; drawTable();
+});
+$("bars").onclick = e => {
+  const el = e.target.closest("[data-t]"); if (!el) return;
+  $("tower").value = $("tower").value === el.dataset.t ? "" : el.dataset.t;
+  renderAll();
+};
+
+// Tooltip (hover on desktop, tap on mobile)
+const tip = $("tip");
+function showTip(e) {
+  const el = e.target.closest("[data-tip],[data-key]");
+  if (!el) { tip.style.display = "none"; return; }
+  tip.innerHTML = el.dataset.key ? tipHTML(byFlat[el.dataset.key]) : el.dataset.tip;
+  tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+document.addEventListener("mousemove", showTip);
+document.addEventListener("click", showTip);
+document.addEventListener("scroll", () => tip.style.display = "none", {passive: true});
+
+load();
+</script>
+</body>
+</html>
