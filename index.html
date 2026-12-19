@@ -2,149 +2,171 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
 <title>Aapno Ghar – Maintenance Dues</title>
 <style>
-  /* ---------- Settings for the office: nothing to change here ---------- */
   :root {
-    --page: #f4f6f9; --card: #ffffff; --ink: #111111; --ink2: #4a4a4a; --line: #d9dde3;
-    --brand: #1f3a5f; --bar: #2370cd; --track: #e6ebf1;
-    --ok: #0a7a1f; --okbg: #e7f6ea; --bad: #b3261e; --badbg: #fdecea; --warnbg: #fff6dc;
-    --fs: 19px;
+    --page: #f4f6f9; --card: #ffffff; --ink: #191919; --ink2: #666666; --line: #e3e6ea; --axis: #c2c2c2;
+    --brand: #1f3a5f; --empty: #e9ecef; --hl: #fff4d6; --bad: #b3261e; --badbg: #fdecea; --ok: #0a7a1f; --okbg: #e7f6ea;
+    --t0: #84b9f3; --t1: #338ced; --t2: #2370cd; --t3: #1757ac; --t4: #0e3d7e; --bar: #2370cd;
+    --nav-h: 60px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #0b0b0b; --card: #1a1a1a; --ink: #f2f2f2; --ink2: #b8b8b8; --line: #333;
-      --brand: #14263f; --bar: #338ced; --track: #2b2b2b;
-      --ok: #53c556; --okbg: #12301a; --bad: #ff8a80; --badbg: #3a1513; --warnbg: #3a3218;
+      --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #2c2c2c; --axis: #474747;
+      --brand: #14263f; --empty: #2a2a2a; --hl: #3a3218; --bad: #ff8a80; --badbg: #3a1513; --ok: #53c556; --okbg: #12301a;
+      --t0: #1757ac; --t1: #2370cd; --t2: #338ced; --t3: #6aabf1; --t4: #b6d5f8; --bar: #338ced;
     }
   }
-  * { box-sizing: border-box; }
-  html { font-size: var(--fs); }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--page); color: var(--ink); line-height: 1.45; }
-  header { background: var(--brand); color: #fff; padding: 18px 16px; }
-  header .in { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
-  header p { margin: 4px 0 0; font-size: .9rem; opacity: .9; }
-  .size { display: flex; gap: 6px; align-items: center; font-size: .8rem; }
-  .size button { background: #fff; color: var(--brand); border: 0; border-radius: 8px; min-width: 44px; height: 44px; font-weight: 700; cursor: pointer; }
-  .size button.on { outline: 3px solid #ffd54a; }
-  main { max-width: 820px; margin: 0 auto; padding: 16px; }
-  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  h2 { font-size: 1.2rem; margin: 0 0 6px; }
-  .hint { color: var(--ink2); font-size: .9rem; margin: 0 0 14px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--page); color: var(--ink); font-size: 16px; display: flex; flex-direction: column; }
+  button { font: inherit; color: inherit; }
 
-  /* Check my flat */
-  label { display: block; font-weight: 600; margin: 12px 0 6px; }
-  .towerbtns { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-  .towerbtns button, .sortbtns button {
-    font: inherit; font-size: .95rem; padding: 12px 8px; border-radius: 10px; border: 2px solid var(--line);
-    background: var(--card); color: var(--ink); cursor: pointer; min-height: 52px;
-  }
-  .towerbtns button.on, .sortbtns button.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
-  .flatrow { display: flex; gap: 8px; }
-  input[type=text] { font: inherit; font-size: 1.15rem; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); color: var(--ink); }
-  input:focus, button:focus-visible { outline: 3px solid #ffb300; outline-offset: 2px; }
-  .go { font: inherit; font-weight: 700; padding: 0 22px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; cursor: pointer; }
-  .result { margin-top: 16px; padding: 16px; border-radius: 12px; font-size: 1.05rem; display: none; }
-  .result.show { display: block; }
-  .result.ok { background: var(--okbg); border-left: 6px solid var(--ok); }
-  .result.due { background: var(--badbg); border-left: 6px solid var(--bad); }
-  .result.err { background: var(--warnbg); border-left: 6px solid #c99400; }
-  .result .big { font-size: 1.5rem; font-weight: 750; display: block; margin: 2px 0; }
+  /* Top bar */
+  header { background: var(--brand); color: #fff; padding: 10px 14px 12px; padding-top: max(10px, env(safe-area-inset-top)); flex-shrink: 0; }
+  .hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 760px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.1rem; }
+  header small { font-size: .75rem; opacity: .8; }
+  .search { max-width: 760px; margin: 8px auto 0; position: relative; }
+  .search input { width: 100%; font: inherit; padding: 10px 36px 10px 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,.95); color: #191919; }
+  .search .x { position: absolute; right: 4px; top: 4px; width: 34px; height: 34px; border: 0; background: none; color: #666; font-size: 1.2rem; cursor: pointer; display: none; }
+  #found { max-width: 760px; margin: 8px auto 0; display: none; }
+  .fcard { background: var(--card); color: var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; border-left: 5px solid var(--ok); }
+  .fcard.due { border-left-color: var(--bad); }
+  .fcard .a { font-weight: 700; white-space: nowrap; }
+  .fcard .s { font-size: .82rem; color: var(--ink2); }
+  .fcard button { border: 0; background: none; color: var(--bar); font-weight: 600; cursor: pointer; padding: 4px; }
 
-  /* Summary */
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-  .stat { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .stat .v { font-size: 1.6rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-  .stat .l { font-size: .88rem; color: var(--ink2); }
+  /* Views */
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+  .view { display: none; max-width: 760px; margin: 0 auto; }
+  .view.on { display: block; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  h2 { font-size: 1rem; margin: 0 0 2px; }
+  .sub { font-size: .8rem; color: var(--ink2); margin: 0 0 10px; }
 
-  /* Towers */
-  .tw { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 4px; cursor: pointer; }
-  .tw:last-child { border-bottom: 0; }
-  .tw .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .tw .name { font-weight: 700; font-size: 1.05rem; }
-  .tw .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .tw .sub { color: var(--ink2); font-size: .88rem; }
-  .tw .track { height: 12px; background: var(--track); border-radius: 6px; margin-top: 6px; overflow: hidden; }
-  .tw .fill { height: 100%; background: var(--bar); border-radius: 6px; }
-  .tw.on { background: var(--warnbg); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--card); border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: .76rem; color: var(--ink2); }
+
+  /* Tower bars */
+  .bars { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; align-items: center; }
+  .bars .n { font-size: .88rem; text-align: right; }
+  .bars .tr { position: relative; height: 28px; border-left: 1px solid var(--axis); cursor: pointer; }
+  .bars .f { height: 14px; margin-top: 7px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bars .v { position: absolute; top: 5px; font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bars .v small { color: var(--ink2); }
+  .bars .n, .bars .tr { cursor: pointer; }
+
+  /* Chips */
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 0 -2px 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 13px; font-size: .86rem; cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .chip .c { opacity: .7; font-size: .76rem; margin-left: 3px; }
+
+  /* Building */
+  .bhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .bhead b { font-size: 1.05rem; }
+  .bhead span { font-size: .82rem; color: var(--ink2); }
+  .bld { --cs: min(34px, calc((100dvh - 390px) / 15), calc((100vw - 90px) / var(--n))); display: grid; grid-template-columns: 26px repeat(var(--n), var(--cs)); gap: 3px; justify-content: center; }
+  .bld .fl { font-size: .66rem; color: var(--ink2); text-align: right; padding-right: 4px; align-self: center; }
+  .cell { width: var(--cs); height: var(--cs); min-height: 14px; min-width: 14px; border-radius: 4px; background: var(--empty); border: 0; padding: 0; cursor: pointer; }
+  .cell.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .cell.gap { visibility: hidden; }
+  .ground { grid-column: 2 / -1; height: 2px; background: var(--axis); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: .72rem; color: var(--ink2); margin-top: 10px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  #detail { margin-top: 10px; min-height: 52px; font-size: .9rem; padding: 10px 12px; border-radius: 10px; background: var(--page); }
+  #detail b { font-size: 1rem; }
 
   /* List */
-  .sortbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .seg { display: flex; background: var(--page); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px 4px; border-radius: 8px; font-size: .84rem; cursor: pointer; color: var(--ink2); }
+  .seg button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
   .row:last-child { border-bottom: 0; }
-  .row .flat { font-weight: 700; font-size: 1.1rem; }
-  .row .when { color: var(--ink2); font-size: .9rem; }
-  .row .amt { font-weight: 750; font-size: 1.15rem; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
-  .tag { display: inline-block; margin-top: 4px; font-size: .8rem; font-weight: 700; color: var(--bad); background: var(--badbg); border-radius: 6px; padding: 2px 8px; }
-  .more { font: inherit; width: 100%; padding: 14px; margin-top: 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; font-weight: 600; }
-  .msg { padding: 18px 4px; color: var(--ink2); }
-  footer { font-size: .88rem; color: var(--ink2); text-align: center; padding: 6px 16px 30px; }
+  .row .sw { width: 10px; height: 34px; border-radius: 3px; flex-shrink: 0; }
+  .row .m { flex: 1; min-width: 0; }
+  .row .t { font-weight: 600; }
+  .row .s { font-size: .78rem; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .a { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .tag { font-size: .68rem; font-weight: 700; color: var(--bad); background: var(--badbg); border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }
+  .total { font-size: .8rem; color: var(--ink2); margin-bottom: 4px; }
+  .msg { padding: 18px 4px; color: var(--ink2); text-align: center; }
+
+  /* Bottom nav */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 5; }
+  nav button { flex: 1; max-width: 200px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .74rem; color: var(--ink2); cursor: pointer; }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.on { color: var(--bar); font-weight: 600; }
+  footer { font-size: .74rem; color: var(--ink2); text-align: center; padding: 4px 8px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="in">
-    <div>
-      <h1>Aapno Ghar<br>Maintenance Dues</h1>
-      <p id="updated">Loading…</p>
-    </div>
-    <div class="size" aria-label="Text size">Text size
-      <button data-fs="19px" class="on" aria-label="Normal text">A</button>
-      <button data-fs="22px" aria-label="Large text">A+</button>
-      <button data-fs="26px" aria-label="Extra large text">A++</button>
-    </div>
+  <div class="hrow"><h1>Aapno Ghar · Maintenance Dues</h1><small id="updated">Loading…</small></div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Find a flat, e.g. Oak 503" autocomplete="off" enterkeyhint="search">
+    <button class="x" id="qx" aria-label="Clear">×</button>
   </div>
+  <div id="found"></div>
 </header>
 
-<main>
-  <div class="card">
-    <h2>Check your flat</h2>
-    <p class="hint">Tap your tower, type your flat number, then tap “Check”.</p>
-    <label>1. Your tower</label>
-    <div class="towerbtns" id="pickTower"></div>
-    <label for="flatNo">2. Your flat number</label>
-    <div class="flatrow">
-      <input type="text" id="flatNo" inputmode="numeric" placeholder="For example 503" autocomplete="off">
-      <button class="go" id="check">Check</button>
-    </div>
-    <div class="result" id="result" role="status" aria-live="polite"></div>
-  </div>
-
-  <div class="card">
-    <h2>Society summary</h2>
+<main id="main">
+  <section class="view on" id="v-overview">
     <div class="stats">
-      <div class="stat"><div class="v" id="sTotal">–</div><div class="l">Total pending in the society</div></div>
-      <div class="stat"><div class="v" id="sCount">–</div><div class="l">Flats with pending dues (out of 591)</div></div>
-      <div class="stat"><div class="v" id="sOld">–</div><div class="l">Flats not paid for over 1 year</div></div>
+      <div class="stat"><div class="v" id="sTotal">–</div><div class="l">Total outstanding</div></div>
+      <div class="stat"><div class="v" id="sCount">–</div><div class="l">Flats with dues (of 591)</div></div>
+      <div class="stat"><div class="v" id="sOld">–</div><div class="l">Overdue 12+ months</div></div>
+      <div class="stat"><div class="v" id="sMax">–</div><div class="l">Highest single due</div></div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Pending amount by tower</h2>
-    <p class="hint">Highest first. Tap a tower to see its flats below.</p>
-    <div id="towers"></div>
-  </div>
-
-  <div class="card" id="listCard">
-    <h2 id="listTitle">Flats with pending dues</h2>
-    <div class="sortbtns" id="sortBtns" role="group" aria-label="Sort list">
-      <button data-s="amount" class="on">Highest amount</button>
-      <button data-s="old">Longest pending</button>
-      <button data-s="flat">Tower &amp; flat number</button>
+    <div class="card">
+      <h2>Outstanding by tower</h2>
+      <p class="sub">Highest first · tap a tower to open its building view</p>
+      <div class="bars" id="bars"></div>
     </div>
-    <div id="list"><div class="msg">Loading…</div></div>
-  </div>
+    <footer>Data maintained by the Aapno Ghar Maintenance Office. Spot a mistake? Please contact the office.</footer>
+  </section>
 
-  <footer>Information from the Aapno Ghar Maintenance Office.<br>If something looks wrong, please contact the office.</footer>
+  <section class="view" id="v-building">
+    <div class="chips" id="bChips"></div>
+    <div class="card">
+      <div class="bhead"><b id="bName"></b><span id="bMeta"></span></div>
+      <div class="bld" id="bld"></div>
+      <div class="legend" id="legend"></div>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-list">
+    <div class="chips" id="lChips"></div>
+    <div class="seg" id="seg">
+      <button data-s="amount" class="on">Highest due</button>
+      <button data-s="old">Oldest</button>
+      <button data-s="flat">Flat no.</button>
+    </div>
+    <div class="card">
+      <div class="total" id="lTotal"></div>
+      <div id="list"><div class="msg">Loading…</div></div>
+    </div>
+  </section>
 </main>
+
+<nav>
+  <button data-v="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</button>
+  <button data-v="building"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Buildings</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All dues</button>
+</nav>
 
 <script>
 /* =====================  OFFICE SETTINGS  =====================
-   Where the data comes from:
-   - Leave SHEET_CSV_URL empty ("") to use the dues.csv file in this folder.
-   - Or paste the Google Sheet "Publish to web → CSV" link to read straight from the sheet. */
+   Leave SHEET_CSV_URL empty ("") to use dues.csv in this folder,
+   or paste a Google Sheet "Publish to web → CSV" link.          */
 const SHEET_CSV_URL = "";
 /* ============================================================ */
 
@@ -159,12 +181,17 @@ for (const [t, floors, per] of LAYOUT) {
   VALID[t] = new Set();
   for (let f = 1; f <= floors; f++) for (let u = 1; u <= per(f); u++) VALID[t].add(String(f * 100 + u));
 }
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const TIERS = [[10000, "≤ ₹10k"], [25000, "₹10–25k"], [50000, "₹25–50k"], [100000, "₹50k–1L"], [Infinity, "> ₹1L"]];
+const tierOf = a => TIERS.findIndex(t => a <= t[0]);
+const tc = a => `var(--t${tierOf(a)})`;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const rupees = n => "₹" + Math.round(n).toLocaleString("en-IN");
-const lakh = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " crore" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " lakh" : rupees(n);
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const short = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " L" : inr(n);
 const normTower = s => TOWERS.find(t => t.toLowerCase() === String(s).trim().toLowerCase()) || String(s).trim();
+const dur = n => n == null ? "" : n < 12 ? n + " mo" : Math.floor(n / 12) + " yr" + (n % 12 ? " " + n % 12 + " mo" : "");
 
 function parseCSV(text) {
   const rows = []; let row = [], cur = "", q = false;
@@ -179,153 +206,182 @@ function parseCSV(text) {
   if (cur || row.length) { row.push(cur); rows.push(row); }
   return rows;
 }
-
-// Accepts: 2023-04, 2023-04-15, 04/2023, 15/04/2023, Apr 2023, April 2023, 15-Apr-2023
+// Accepts 2023-04, 2023-04-15, 04/2023, 15/04/2023, Apr 2023, April 2023, 15-Apr-2023, Apr-23
 function parseMonth(s) {
   s = String(s || "").trim(); if (!s) return null;
   let m;
   if ((m = /^(\d{4})[-\/.](\d{1,2})/.exec(s))) return {y: +m[1], m: +m[2]};
   if ((m = /^(?:\d{1,2}[-\/.])?(\d{1,2})[-\/.](\d{4})$/.exec(s))) return {y: +m[2], m: +m[1]};
-  if ((m = /([a-z]{3,})[a-z]*[\s\-,]*'?(\d{2,4})$/i.exec(s))) {
-    const i = MONTHS.findIndex(x => x.slice(0, 3).toLowerCase() === m[1].slice(0, 3).toLowerCase());
+  if ((m = /([a-z]{3,})[\s\-,]*'?(\d{2,4})$/i.exec(s))) {
+    const i = MONTHS.findIndex(x => x.toLowerCase() === m[1].slice(0, 3).toLowerCase());
     if (i >= 0) return {y: m[2].length === 2 ? 2000 + +m[2] : +m[2], m: i + 1};
   }
   return null;
 }
-function howLong(n) {
-  if (n == null) return "";
-  if (n < 1) return "less than a month";
-  const y = Math.floor(n / 12), mo = n % 12, p = [];
-  if (y) p.push(y + (y === 1 ? " year" : " years"));
-  if (mo) p.push(mo + (mo === 1 ? " month" : " months"));
-  return p.join(" ");
-}
 
-let data = [], byFlat = {}, chosenTower = "", listTower = "", sortBy = "amount", showAll = false;
+let data = [], byFlat = {}, stats = [];
+let view = "overview", bTower = "", selFlat = "", lTower = "", sortBy = "amount";
 
+/* ---------- Data ---------- */
 async function load() {
   const url = SHEET_CSV_URL || "dues.csv";
   try {
     const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache: "no-store"});
     if (!res.ok) throw new Error(res.status);
-    const lm = res.headers.get("Last-Modified");
-    const now = new Date();
+    const lm = res.headers.get("Last-Modified"), now = new Date();
     data = parseCSV(await res.text()).slice(1).filter(r => r[0] && r[1]).map(r => {
       const d = parseMonth(r[3]);
-      const months = d ? Math.max(0, (now.getFullYear() - d.y) * 12 + now.getMonth() + 1 - d.m) : null;
       return {
         tower: normTower(r[0]), flat: String(r[1]).replace(/\D/g, ""),
         amount: Number(String(r[2] || "").replace(/[^\d.]/g, "")) || 0,
-        since: d ? MONTHS[d.m - 1] + " " + d.y : String(r[3] || "").trim(), months,
+        since: d ? MONTHS[d.m - 1] + " " + d.y : String(r[3] || "").trim(),
+        months: d ? Math.max(0, (now.getFullYear() - d.y) * 12 + now.getMonth() + 1 - d.m) : null,
         remarks: String(r[4] || "").trim(),
       };
     }).filter(r => r.amount > 0);
     data.forEach(r => byFlat[r.tower + "|" + r.flat] = r);
     const bad = data.filter(r => !VALID[r.tower]?.has(r.flat));
-    if (bad.length) console.warn("Rows that don't match a real flat:", bad.map(r => r.tower + " " + r.flat).join(", "));
+    if (bad.length) console.warn("Rows not matching a real flat:", bad.map(r => r.tower + " " + r.flat).join(", "));
 
-    $("updated").textContent = lm
-      ? "Last updated on " + new Date(lm).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"})
-      : "As shared by the Maintenance Office";
-    const total = data.reduce((s, r) => s + r.amount, 0);
-    $("sTotal").textContent = lakh(total);
+    stats = TOWERS.map(t => {
+      const rows = data.filter(r => r.tower === t);
+      return {t, count: rows.length, flats: VALID[t].size, total: rows.reduce((s, r) => s + r.amount, 0)};
+    }).sort((a, b) => b.total - a.total || a.t.localeCompare(b.t));
+    bTower = bTower || stats[0].t;
+
+    $("updated").textContent = lm ? "Updated " + new Date(lm).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "";
+    $("sTotal").textContent = short(data.reduce((s, r) => s + r.amount, 0));
     $("sCount").textContent = data.length;
     $("sOld").textContent = data.filter(r => r.months >= 12).length;
-    drawTowers(); drawList();
+    $("sMax").textContent = data.length ? short(Math.max(...data.map(r => r.amount))) : "–";
+    $("legend").innerHTML = `<span><i style="background:var(--empty)"></i>No dues</span>` +
+      TIERS.map((t, i) => `<span><i style="background:var(--t${i})"></i>${t[1]}</span>`).join("");
+    drawBars(); drawChips(); drawBuilding(); drawList(); route();
   } catch (e) {
-    const msg = location.protocol === "file:" ? "Please open this page from its web link, not as a file." : "Could not load the information. Please try again later.";
-    $("updated").textContent = msg;
-    $("list").innerHTML = `<div class="msg">${msg}</div>`;
+    const msg = location.protocol === "file:" ? "Open this page from its web link, not as a file." : "Could not load data. Please try again later.";
+    $("updated").textContent = ""; $("bars").innerHTML = `<div class="msg">${msg}</div>`;
   }
 }
 
-/* ---------- Check your flat ---------- */
-$("pickTower").innerHTML = TOWERS.map(t => `<button data-t="${t}">${t}</button>`).join("");
-$("pickTower").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  chosenTower = b.dataset.t;
-  document.querySelectorAll("#pickTower button").forEach(x => x.classList.toggle("on", x === b));
-  $("flatNo").focus();
-  if ($("flatNo").value) check();
-};
-$("check").onclick = check;
-$("flatNo").onkeydown = e => { if (e.key === "Enter") check(); };
-
-function check() {
-  const box = $("result"), flat = $("flatNo").value.replace(/\D/g, "");
-  const say = (cls, html) => { box.className = "result show " + cls; box.innerHTML = html; };
-  if (!chosenTower) return say("err", "Please tap your tower first.");
-  if (!flat) return say("err", "Please type your flat number, for example 503.");
-  if (!VALID[chosenTower].has(flat)) return say("err", `There is no flat ${esc(flat)} in ${chosenTower}. Please check the number.`);
-  const r = byFlat[chosenTower + "|" + flat];
-  if (!r) return say("ok", `<b>${chosenTower} ${flat}</b><span class="big">✅ No pending dues</span>Thank you!`);
-  say("due", `<b>${chosenTower} ${flat}</b><span class="big">${rupees(r.amount)} pending</span>` +
-    (r.since ? `Not paid since ${esc(r.since)}${r.months != null ? " (" + howLong(r.months) + ")" : ""}.<br>` : "") +
-    (r.remarks ? `Note: ${esc(r.remarks)}<br>` : "") +
-    `Please contact the Maintenance Office to pay or clarify.`);
-}
-
-/* ---------- Towers ---------- */
-function drawTowers() {
-  const stats = TOWERS.map(t => {
-    const rows = data.filter(r => r.tower === t);
-    return {t, count: rows.length, flats: VALID[t].size, total: rows.reduce((s, r) => s + r.amount, 0)};
-  }).sort((a, b) => b.total - a.total || a.t.localeCompare(b.t));
+/* ---------- Overview ---------- */
+function drawBars() {
   const max = Math.max(1, ...stats.map(s => s.total));
-  $("towers").innerHTML = stats.map(s => `
-    <button class="tw ${listTower === s.t ? "on" : ""}" data-t="${s.t}">
-      <div class="top"><span class="name">${s.t}</span><span class="amt">${s.total ? lakh(s.total) : "No dues ✅"}</span></div>
-      <div class="sub">${s.count} of ${s.flats} flats have pending dues</div>
-      <div class="track"><div class="fill" style="width:${s.total / max * 100}%"></div></div>
-    </button>`).join("");
+  $("bars").innerHTML = stats.map(s => {
+    const w = s.total / max * 72;
+    return `<div class="n" data-t="${s.t}">${s.t}</div><div class="tr" data-t="${s.t}">
+      <div class="f" style="width:${w}%"></div>
+      <span class="v" style="left:calc(${w}% + 6px)">${s.total ? short(s.total) : "–"} <small>· ${s.count}/${s.flats}</small></span></div>`;
+  }).join("");
 }
-$("towers").onclick = e => {
-  const b = e.target.closest(".tw"); if (!b) return;
-  listTower = listTower === b.dataset.t ? "" : b.dataset.t;
-  showAll = false; drawTowers(); drawList();
-  $("listCard").scrollIntoView({behavior: "smooth", block: "start"});
+$("bars").onclick = e => { const el = e.target.closest("[data-t]"); if (el) openBuilding(el.dataset.t); };
+
+/* ---------- Buildings ---------- */
+function drawChips() {
+  const chip = (t, on, c) => `<button class="chip ${on ? "on" : ""}" data-t="${t}">${t || "All"}${c != null ? `<span class="c">${c}</span>` : ""}</button>`;
+  $("bChips").innerHTML = stats.map(s => chip(s.t, s.t === bTower, s.count)).join("");
+  $("lChips").innerHTML = chip("", !lTower, data.length) + stats.map(s => chip(s.t, s.t === lTower, s.count)).join("");
+}
+$("bChips").onclick = e => { const b = e.target.closest(".chip"); if (b) openBuilding(b.dataset.t, "", true); };
+
+function openBuilding(t, flat = "", stay) {
+  bTower = t; selFlat = flat;
+  drawChips(); drawBuilding();
+  if (!stay) go("building");
+  document.querySelector(`#bChips [data-t="${t}"]`)?.scrollIntoView({inline: "center", block: "nearest"});
+}
+
+function drawBuilding() {
+  const [t, floors, per] = LAYOUT.find(l => l[0] === bTower);
+  const s = stats.find(x => x.t === t);
+  const n = Math.max(...Array.from({length: floors}, (_, i) => per(i + 1)));
+  $("bName").textContent = t;
+  $("bMeta").textContent = `${s.total ? short(s.total) : "No dues"} · ${s.count} of ${s.flats} flats due`;
+  const g = $("bld"); g.style.setProperty("--n", n);
+  let h = "";
+  for (let f = floors; f >= 1; f--) {
+    h += `<span class="fl">${f}</span>`;
+    for (let u = 1; u <= n; u++) {
+      if (u > per(f)) { h += `<span class="cell gap"></span>`; continue; }
+      const flat = String(f * 100 + u), r = byFlat[t + "|" + flat];
+      h += `<button class="cell ${flat === selFlat ? "sel" : ""}" data-f="${flat}" aria-label="${t} ${flat}${r ? ", " + inr(r.amount) + " due" : ", no dues"}"${r ? ` style="background:${tc(r.amount)}"` : ""}></button>`;
+    }
+  }
+  g.innerHTML = h + `<span></span><span class="ground"></span>`;
+  showDetail();
+}
+$("bld").onclick = e => {
+  const c = e.target.closest(".cell[data-f]"); if (!c) return;
+  selFlat = c.dataset.f;
+  document.querySelectorAll("#bld .cell").forEach(x => x.classList.toggle("sel", x === c));
+  showDetail();
 };
+function showDetail() {
+  const d = $("detail");
+  if (!selFlat) { d.innerHTML = `<span style="color:var(--ink2)">Tap any flat to see its details.</span>`; return; }
+  const r = byFlat[bTower + "|" + selFlat];
+  d.innerHTML = r
+    ? `<b>${bTower} ${selFlat}</b> · <b>${inr(r.amount)}</b> due<br>${r.since ? "Since " + esc(r.since) + (r.months != null ? " (" + dur(r.months) + ")" : "") : ""}${r.remarks ? " · " + esc(r.remarks) : ""}`
+    : `<b>${bTower} ${selFlat}</b> · <span style="color:var(--ok)">✓ No dues</span>`;
+}
 
 /* ---------- List ---------- */
-$("sortBtns").onclick = e => {
+$("lChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; lTower = b.dataset.t; drawChips(); drawList(); };
+$("seg").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   sortBy = b.dataset.s;
-  document.querySelectorAll("#sortBtns button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
   drawList();
 };
 function drawList() {
-  const rows = data.filter(r => !listTower || r.tower === listTower).sort((a, b) =>
+  const rows = data.filter(r => !lTower || r.tower === lTower).sort((a, b) =>
     sortBy === "old" ? (b.months ?? -1) - (a.months ?? -1) || b.amount - a.amount :
     sortBy === "flat" ? TOWERS.indexOf(a.tower) - TOWERS.indexOf(b.tower) || +a.flat - +b.flat :
     b.amount - a.amount);
-  $("listTitle").innerHTML = listTower
-    ? `Flats with pending dues in ${listTower} <button class="more" style="width:auto;margin:0 0 0 8px;padding:6px 12px" id="clr">Show all towers</button>`
-    : "Flats with pending dues";
-  if ($("clr")) $("clr").onclick = () => { listTower = ""; drawTowers(); drawList(); };
-  if (!rows.length) { $("list").innerHTML = `<div class="msg">No pending dues ${listTower ? "in " + listTower : ""} ✅</div>`; return; }
-  const LIMIT = 25, shown = showAll ? rows : rows.slice(0, LIMIT);
-  $("list").innerHTML = shown.map(r => `
-    <div class="row">
-      <div>
-        <div class="flat">${esc(r.tower)} ${esc(r.flat)}</div>
-        ${r.since ? `<div class="when">Since ${esc(r.since)}${r.months != null ? " · " + howLong(r.months) : ""}</div>` : ""}
-        ${r.months >= 12 ? `<span class="tag">⚠ Over 1 year</span>` : ""}
-        ${r.remarks ? `<div class="when">${esc(r.remarks)}</div>` : ""}
-      </div>
-      <div class="amt">${rupees(r.amount)}</div>
-    </div>`).join("") +
-    (rows.length > LIMIT && !showAll ? `<button class="more" id="more">Show all ${rows.length} flats</button>` : "");
-  if ($("more")) $("more").onclick = () => { showAll = true; drawList(); };
+  $("lTotal").textContent = `${rows.length} flats · ${short(rows.reduce((s, r) => s + r.amount, 0))} outstanding`;
+  $("list").innerHTML = rows.length ? rows.map(r => `
+    <div class="row" data-t="${esc(r.tower)}" data-f="${esc(r.flat)}">
+      <span class="sw" style="background:${tc(r.amount)}"></span>
+      <div class="m"><div class="t">${esc(r.tower)} ${esc(r.flat)}${r.months >= 12 ? `<span class="tag">1yr+</span>` : ""}</div>
+        <div class="s">${r.since ? "Since " + esc(r.since) + (r.months != null ? " · " + dur(r.months) : "") : ""}${r.remarks ? " · " + esc(r.remarks) : ""}</div></div>
+      <div class="a">${inr(r.amount)}</div>
+    </div>`).join("") : `<div class="msg">No dues ✓</div>`;
 }
+$("list").onclick = e => { const r = e.target.closest(".row"); if (r && VALID[r.dataset.t]) openBuilding(r.dataset.t, r.dataset.f); };
 
-/* ---------- Text size (remembered on this phone) ---------- */
-function setSize(fs) {
-  document.documentElement.style.setProperty("--fs", fs);
-  document.querySelectorAll(".size button").forEach(b => b.classList.toggle("on", b.dataset.fs === fs));
-  try { localStorage.setItem("fs", fs); } catch (e) {}
+/* ---------- Search ---------- */
+function search() {
+  const raw = $("q").value.trim();
+  $("qx").style.display = raw ? "block" : "none";
+  const box = $("found");
+  if (!raw) { box.style.display = "none"; return; }
+  const num = (raw.match(/\d+/) || [""])[0], word = raw.replace(/[\d\s\-]+/g, "").toLowerCase();
+  const towers = word ? TOWERS.filter(t => t.toLowerCase().startsWith(word)) : TOWERS;
+  let hits = [];
+  if (num) for (const t of towers) if (VALID[t].has(num)) hits.push([t, num]);
+  box.style.display = "block";
+  if (!num) { box.innerHTML = `<div class="fcard"><span class="s">Type tower and flat number, e.g. <b>Oak 503</b></span></div>`; return; }
+  if (!hits.length) { box.innerHTML = `<div class="fcard"><span class="s">No flat ${esc(num)}${word ? " in " + esc(towers.join(", ") || raw) : ""}. Check the number.</span></div>`; return; }
+  box.innerHTML = hits.slice(0, 3).map(([t, f]) => {
+    const r = byFlat[t + "|" + f];
+    return `<div class="fcard ${r ? "due" : ""}">
+      <div><b>${t} ${f}</b><div class="s">${r ? (r.since ? "Since " + esc(r.since) + (r.months != null ? " · " + dur(r.months) : "") : "Pending") : "No pending dues ✓"}</div></div>
+      <div style="text-align:right">${r ? `<div class="a">${inr(r.amount)}</div>` : ""}<button data-t="${t}" data-f="${f}">View ›</button></div></div>`;
+  }).join("") + (hits.length > 3 ? `<div class="s" style="color:#fff;opacity:.8;margin-top:4px">Add tower name to narrow down, e.g. “Oak ${esc(num)}”</div>` : "");
 }
-document.querySelectorAll(".size button").forEach(b => b.onclick = () => setSize(b.dataset.fs));
-try { const fs = localStorage.getItem("fs"); if (fs) setSize(fs); } catch (e) {}
+$("q").oninput = search;
+$("qx").onclick = () => { $("q").value = ""; search(); $("q").focus(); };
+$("found").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) { openBuilding(b.dataset.t, b.dataset.f); $("q").blur(); } };
+
+/* ---------- Navigation ---------- */
+function go(v) { if (location.hash !== "#" + v) location.hash = v; else route(); }
+function route() {
+  view = ["overview", "building", "list"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + view));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  $("main").scrollTop = 0;
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+addEventListener("hashchange", route);
 
 load();
 </script>
