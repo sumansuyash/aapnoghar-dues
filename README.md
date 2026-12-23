@@ -2,7 +2,7 @@
 
 ## 👉 Open the page: **https://sumansuyash.github.io/aapnoghar-dues/**
 
-Shows outstanding maintenance dues across all 9 towers (Cedar, Cypress, Fir, Maple, Oak, Olive, Pine, Sycamore, Walnut — 591 flats).
+Shows outstanding maintenance dues across all 9 towers (Cedar, Cypress, Fir, Maple, Oak, Olive, Pine, Sycamore, Walnut — 595 flats).
 
 - **Search** any flat, e.g. `Oak 503`
 - **Overview** – totals and dues by tower

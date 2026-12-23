@@ -10,7 +10,7 @@ Live page: https://sumansuyash.github.io/aapnoghar-dues/
 
 ## 1. Goal
 
-Aapno Ghar is a residential society: 9 towers, 591 flats. Maintenance-due reminders are sent
+Aapno Ghar is a residential society: 9 towers, 595 flats. Maintenance-due reminders are sent
 regularly, but some flats have not paid for years. This project is a **simple public webpage that
 shows pending maintenance dues per flat**, so residents can check their own flat and everyone can
 see the overall picture.
@@ -24,7 +24,7 @@ Principles:
 ## 2. Current status (Dec 2026)
 
 - [x] Page built and live on GitHub Pages (from the `main` branch, root folder).
-- [x] `dues.csv` has all 591 flats listed, with amounts **blank** (no real data yet).
+- [x] `dues.csv` has all 595 flats listed, with amounts **blank** (no real data yet).
 - [x] README with page link and update steps for the office.
 - [ ] **Consent**: a WhatsApp message and poll are being sent to the residents' group, asking the
       committee to share current dues data and asking residents whether the data should be shown.
@@ -50,7 +50,7 @@ Flat number = floor × 100 + unit (for example floor 5, unit 3 → `503`). Floor
 
 | Tower | Floors | Flats per floor | Total | Range |
 |---|---|---|---|---|
-| Cedar | 14 | 4 | 56 | 101–1404 |
+| Cedar | 15 | 4 | 60 | 101–1504 |
 | Cypress | 15 | 5 | 75 | 101–1505 |
 | Fir | 15 | 5 | 75 | 101–1505 |
 | Maple | 15 | 4 | 60 | 101–1504 |
@@ -59,9 +59,9 @@ Flat number = floor × 100 + unit (for example floor 5, unit 3 → `503`). Floor
 | Pine | 15 | 5 | 75 | 101–1505 |
 | Sycamore | 15 (assumed) | 1 | 15 | 101, 201 … 1501 |
 | Walnut | 15 | 3 | 45 | 101–1503 |
-| **Total** | | | **591** | |
+| **Total** | | | **595** | |
 
-If the layout changes, update `LAYOUT` in `index.html`, the "591" text in `index.html`, and regenerate
+If the layout changes, update `LAYOUT` in `index.html`, the "595" text in `index.html`, and regenerate
 `dues.csv` (keep existing rows' data).
 
 ## 5. Data format & source
@@ -102,7 +102,7 @@ This is a mobile app-style layout, all in `index.html`:
   long it has been due) with a "View ›" button that opens the flat in the building view.
 - **Bottom tab bar** with 3 views (hash routing: `#overview`, `#building`, `#list`, so the
   phone's back button works):
-  1. **Overview**: 4 stat tiles (total outstanding, flats with dues out of 591, overdue 12+
+  1. **Overview**: 4 stat tiles (total outstanding, flats with dues out of 595, overdue 12+
      months, highest single due) and a horizontal bar chart of outstanding by tower, sorted
      highest first. Tapping a bar opens that tower's building view.
   2. **Buildings**: tower chips (scrollable, each with a count of flats with dues) and one tower
