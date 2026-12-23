@@ -115,12 +115,15 @@ This is a mobile app-style layout, all in `index.html`:
 - Dark mode via `prefers-color-scheme`, plus safe-area insets for phones with a notch.
 - Amounts are shown in Indian format (`₹1,45,000`, `₹22.3 L`, `₹1.2 Cr`).
 
-**Colours.** One-hue blue ordinal ramp for amount tiers (≤10k, 10–25k, 25–50k, 50k–1L, >1L):
-- light mode: `#84b9f3 #338ced #2370cd #1757ac #0e3d7e`
-- dark mode: `#1757ac #2370cd #338ced #6aabf1 #b6d5f8`
+**Colours.** Multi-hue "heat" ramp for amount tiers (≤2k, 2–5k, 5–10k, 10–20k, >20k), yellow → orange →
+red → crimson → plum. Tiers were re-banded in Dec 2026 to fit the real data (the old ≤10k/10–25k/25–50k/
+50k–1L/>1L bands put 318 of 359 flats in the lowest band).
+- light mode: `#e3ac12 #ec8420 #dc4a2c #b01e45 #5e1046`
+- dark mode: `#f7d460 #f39a3c #e8603a #c8364a #a02a5c`
 
-Both were checked for monotone lightness, visible steps and contrast. Keep a single hue for
-magnitude; don't use rainbow colours.
+Hue meaning is the same in both modes (yellow = small, plum = large), so residents switching phone themes
+are not confused. Both ramps were checked for monotone lightness, visible steps and contrast against the
+card surface. Keep the steps ordered; don't use unordered rainbow colours.
 
 ### Design history (why it looks like this)
 1. v1: a plain table reading a Google Sheet.

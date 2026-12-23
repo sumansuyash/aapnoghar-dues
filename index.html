@@ -9,14 +9,14 @@
   :root {
     --page: #f4f6f9; --card: #ffffff; --ink: #191919; --ink2: #666666; --line: #e3e6ea; --axis: #c2c2c2;
     --brand: #1f3a5f; --empty: #e9ecef; --hl: #fff4d6; --bad: #b3261e; --badbg: #fdecea; --ok: #0a7a1f; --okbg: #e7f6ea;
-    --t0: #84b9f3; --t1: #338ced; --t2: #2370cd; --t3: #1757ac; --t4: #0e3d7e; --bar: #2370cd;
+    --t0: #e3ac12; --t1: #ec8420; --t2: #dc4a2c; --t3: #b01e45; --t4: #5e1046; --bar: #2370cd;
     --nav-h: 60px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #2c2c2c; --axis: #474747;
       --brand: #14263f; --empty: #2a2a2a; --hl: #3a3218; --bad: #ff8a80; --badbg: #3a1513; --ok: #53c556; --okbg: #12301a;
-      --t0: #1757ac; --t1: #2370cd; --t2: #338ced; --t3: #6aabf1; --t4: #b6d5f8; --bar: #338ced;
+      --t0: #f7d460; --t1: #f39a3c; --t2: #e8603a; --t3: #c8364a; --t4: #a02a5c; --bar: #338ced;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -181,7 +181,7 @@ for (const [t, floors, per] of LAYOUT) {
   VALID[t] = new Set();
   for (let f = 1; f <= floors; f++) for (let u = 1; u <= per(f); u++) VALID[t].add(String(f * 100 + u));
 }
-const TIERS = [[10000, "≤ ₹10k"], [25000, "₹10–25k"], [50000, "₹25–50k"], [100000, "₹50k–1L"], [Infinity, "> ₹1L"]];
+const TIERS = [[2000, "≤ ₹2k"], [5000, "₹2–5k"], [10000, "₹5–10k"], [20000, "₹10–20k"], [Infinity, "> ₹20k"]];
 const tierOf = a => TIERS.findIndex(t => a <= t[0]);
 const tc = a => `var(--t${tierOf(a)})`;
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
